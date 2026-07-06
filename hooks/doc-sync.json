@@ -1,0 +1,100 @@
+{
+  "version": 1,
+  "hooks": {
+    "sessionStart": [],
+    "sessionEnd": [],
+    "userPromptSubmitted": [
+      {
+        "id": "doc-sync-on-prompt",
+        "description": "Al enviar un prompt, revisa los archivos modificados desde el ultimo prompt y sugiere actualizar solo las secciones afectadas de la documentacion, regenerando el .docx al final.",
+        "useGitDiff": true,
+        "filePatterns": [
+          "**/controller/**/*.java",
+          "**/controller/impl/**/*.java",
+          "**/webapp/WEB-INF/jsp/**/*.jsp",
+          "**/webapp/WEB-INF/*.xml",
+          "**/webapp/WEB-INF/tiles-def.xml",
+          "**/core/dao/**/*.java",
+          "**/core/dao/jdbc/**/*.java",
+          "**/core/facade/**/*.java",
+          "**/core/facade/impl/**/*.java",
+          "**/resources/META-INF/*.xml",
+          "**/resources/META-INF/*DAOQueries.xml",
+          "**/resources/log4j2.xml",
+          "**/pom.xml",
+          "**/src/main/resources/**/*.properties",
+          "**/src/main/resources/**/*.xml"
+        ],
+        "docMapping": {
+          "controller": {
+            "docs": ["manual-usuario.md", "especificacion-datos.md"],
+            "sectionHint": {
+              "BoletinController": "manual-usuario.md → seccion '3. Modulo: Boletines' y especificacion-datos.md → seccion '3.1 Modulo: Boletines'",
+              "CalendarioController": "manual-usuario.md → seccion '6. Modulo: Calendario'",
+              "ProtocoloActuacionController": "manual-usuario.md → seccion '4. Modulo: Protocolos de Actuacion' y especificacion-datos.md → seccion '3.2 Modulo: Protocolos'",
+              "RespuestaController": "manual-usuario.md → seccion '5. Modulo: Respuestas' y especificacion-datos.md → seccion '3.3 Modulo: Respuestas'",
+              "StartupController": "manual-usuario.md → seccion 'Navegacion general'"
+            }
+          },
+          "jsp": {
+            "docs": ["manual-usuario.md"],
+            "sectionHint": "manual-usuario.md → actualizar listado de pantallas/vistas en el modulo correspondiente"
+          },
+          "web.xml": {
+            "docs": ["implantacion.md", "arquitectura.md"],
+            "sectionHint": "implantacion.md → seccion '2.1 Arquitectura SW' y arquitectura.md → seccion '1. Capas'"
+          },
+          "tiles-def.xml": {
+            "docs": ["arquitectura.md"],
+            "sectionHint": "arquitectura.md → seccion '1. Capas' (definiciones de tiles)"
+          },
+          "dao": {
+            "docs": ["especificacion-datos.md"],
+            "sectionHint": "especificacion-datos.md → seccion '2. Modelo de clases' y '4. Modelo de datos'"
+          },
+          "facade": {
+            "docs": ["especificacion-datos.md"],
+            "sectionHint": "especificacion-datos.md → seccion '2. Modelo de clases' y '3. Funcionalidad'"
+          },
+          "DAOQueries.xml": {
+            "docs": ["especificacion-datos.md"],
+            "sectionHint": "especificacion-datos.md → seccion '4.2 Descripcion de tablas'"
+          },
+          "springFacades.xml": {
+            "docs": ["arquitectura.md", "implantacion.md"],
+            "sectionHint": "arquitectura.md → seccion '1. Capas' e implantacion.md → seccion '2.1 Arquitectura SW'"
+          },
+          "log4j2.xml": {
+            "docs": ["implantacion.md", "parametrizacion.md"],
+            "sectionHint": "implantacion.md → seccion '3.3 Instrucciones (Configuracion de logs)' y parametrizacion.md → seccion '1. Parametros (logging)'"
+          },
+          "pom.xml": {
+            "docs": ["implantacion.md", "arquitectura.md"],
+            "sectionHint": "implantacion.md → seccion '2.1 Arquitectura SW (Componentes software)' y arquitectura.md → seccion '1. Capas'"
+          },
+          "properties": {
+            "docs": ["parametrizacion.md"],
+            "sectionHint": "parametrizacion.md → seccion '1. Parametros y efectos'"
+          },
+          "META-INF": {
+            "docs": ["arquitectura.md", "implantacion.md"],
+            "sectionHint": "arquitectura.md → seccion '1. Capas' e implantacion.md → seccion '2.1 Arquitectura SW'"
+          }
+        },
+        "action": "prompt",
+        "promptTemplate": "📄 **Doc-Sync** — archivos modificados desde tu ultimo mensaje:\n{files}\n\nSecciones de documentacion afectadas:\n{docs}\n\n**Instrucciones para el agente:**\n1. Lee el diff de los archivos modificados para entender que cambio.\n2. NO regeneres todo el documento — edita incrementalmente solo la seccion afectada del .md con replace_string_in_file.\n3. Al terminar, regenera el .docx correspondiente con la skill docx.\n\n¿Procedo con la actualizacion incremental? (responde 'si' o dime que quieres ajustar)"
+      }
+    ],
+    "preToolUse": [],
+    "postToolUse": [
+      {
+        "id": "doc-sync-post-tool",
+        "description": "Cuando el agente edita codigo relevante, registra el cambio para que userPromptSubmitted lo detecte.",
+        "tools": ["replace_string_in_file", "insert_edit_into_file", "create_file"],
+        "action": "log",
+        "logMessage": "📄 Doc-Sync: cambio registrado en {file} — se procesara en el siguiente prompt."
+      }
+    ],
+    "errorOccurred": []
+  }
+}
